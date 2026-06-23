@@ -1,0 +1,55 @@
+{% extends 'loans/base.html' %}
+
+{% block title %}Заявка #{{ app.id }} — MFO{% endblock %}
+
+{% block hero %}
+<div class="hero">
+    <h1>📋 Заявка <span>#{{ app.id }}</span></h1>
+    <p>История изменений и детали</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>👤 Информация о заявке</h2>
+    <table>
+        <tr><td><strong>Клиент</strong></td><td>{{ app.client.name }}</td></tr>
+        <tr><td><strong>Email</strong></td><td>{{ app.client.email }}</td></tr>
+        <tr><td><strong>Продукт</strong></td><td>{{ app.product.name }}</td></tr>
+        <tr><td><strong>Процентная ставка</strong></td><td>{{ app.product.interest_rate }}%</td></tr>
+        <tr><td><strong>Сумма займа</strong></td><td><strong>{{ app.amount }} ₸</strong></td></tr>
+        <tr>
+            <td><strong>Статус</strong></td>
+            <td>
+                {% if app.status == 'Pending' %}
+                    <span class="badge badge-pending">⏳ Pending</span>
+                {% elif app.status == 'Approved' %}
+                    <span class="badge badge-approved">✅ Approved</span>
+                {% else %}
+                    <span class="badge badge-rejected">❌ Rejected</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr><td><strong>Дата подачи</strong></td><td>{{ app.created_at|date:"d.m.Y H:i" }}</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>📜 История изменений</h2>
+    {% for log in logs %}
+    <div class="log-item">
+        <div class="log-action">{{ log.action }}</div>
+        <div class="log-time">🕐 {{ log.created_at|date:"d.m.Y H:i" }}</div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <div class="icon">📭</div>
+        <p>Логов пока нет</p>
+    </div>
+    {% endfor %}
+</div>
+
+<div style="text-align:center;">
+    <a class="btn btn-primary" href="{% url 'application_list' %}">← Назад к списку</a>
+</div>
+{% endblock %}

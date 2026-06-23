@@ -1,0 +1,83 @@
+{% extends 'loans/base.html' %}
+{% block title %}Профиль — MFO{% endblock %}
+
+{% block hero %}
+<div class="hero">
+    <h1>👤 <span>Профиль</span></h1>
+    <p>Ваши данные и история заявок</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {{ user.username|first|upper }}
+        </div>
+        <div class="profile-info">
+            <h2>{% if profile %}{{ profile.full_name }}{% else %}{{ user.username }}{% endif %}</h2>
+            <p>@{{ user.username }} • Клиент MFO Platform</p>
+        </div>
+    </div>
+
+    {% if profile %}
+    <div class="info-grid">
+        <div class="info-item">
+            <div class="info-label">ФИО</div>
+            <div class="info-value">{{ profile.full_name }}</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">ИИН</div>
+            <div class="info-value">{{ profile.iin }}</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Дата рождения</div>
+            <div class="info-value">{{ profile.birth_date|date:"d.m.Y" }}</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Имя пользователя</div>
+            <div class="info-value">@{{ user.username }}</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>📋 Мои заявки</h2>
+    {% if apps %}
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Продукт</th>
+            <th>Сумма</th>
+            <th>Статус</th>
+            <th>Дата</th>
+            <th></th>
+        </tr>
+        {% for app in apps %}
+        <tr>
+            <td><strong>#{{ app.id }}</strong></td>
+            <td>{{ app.product.name }}</td>
+            <td><strong>{{ app.amount }} ₸</strong></td>
+            <td>
+                {% if app.status == 'Pending' %}
+                    <span class="badge badge-pending">⏳ На рассмотрении</span>
+                {% elif app.status == 'Approved' %}
+                    <span class="badge badge-approved">✅ Одобрено</span>
+                {% else %}
+                    <span class="badge badge-rejected">❌ Отказано</span>
+                {% endif %}
+            </td>
+            <td>{{ app.created_at|date:"d.m.Y" }}</td>
+            <td><a class="btn btn-info" href="{% url 'application_detail' app.pk %}">📋 История</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">📭</div>
+        <p>У вас ещё нет заявок. <a href="{% url 'apply' %}" style="color:#2038D9;">Подать заявку</a></p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'loans/base.html' %}
+
+{% block title %}Заявки — MFO{% endblock %}
+
+{% block hero %}
+<div class="hero">
+    <h1>💳 <span>MFO</span> Platform</h1>
+    <p>Система управления кредитными заявками</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+    <div class="stat-card">
+        <div class="stat-num">{{ applications|length }}</div>
+        <div class="stat-label">Всего заявок</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ applications|length }}</div>
+        <div class="stat-label">Активных клиентов</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">₸</div>
+        <div class="stat-label">Выдано займов</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>📋 Список заявок</h2>
+    <div style="margin-bottom: 16px;">
+        <a class="btn btn-primary btn-lg" href="{% url 'apply' %}">➕ Новая заявка</a>
+    </div>
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Клиент</th>
+            <th>Продукт</th>
+            <th>Сумма</th>
+            <th>Статус</th>
+            <th>Дата</th>
+            <th>Действия</th>
+        </tr>
+        {% for app in applications %}
+        <tr>
+            <td><strong>#{{ app.id }}</strong></td>
+            <td>{{ app.client.name }}</td>
+            <td>{{ app.product.name }}</td>
+            <td><strong>{{ app.amount }} ₸</strong></td>
+            <td>
+                {% if app.status == 'Pending' %}
+                    <span class="badge badge-pending">⏳ Pending</span>
+                {% elif app.status == 'Approved' %}
+                    <span class="badge badge-approved">✅ Approved</span>
+                {% else %}
+                    <span class="badge badge-rejected">❌ Rejected</span>
+                {% endif %}
+            </td>
+            <td>{{ app.created_at|date:"d.m.Y H:i" }}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                {% if app.status == 'Pending' and user.is_staff %}
+                <a class="btn btn-success" href="{% url 'approve' app.pk %}">✔ Одобрить</a>
+                <a class="btn btn-danger" href="{% url 'reject' app.pk %}">✘ Отказать</a>
+                {% endif %}
+                <a class="btn btn-info" href="{% url 'application_detail' app.pk %}">📋 История</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">
+                <div class="empty-state">
+                    <div class="icon">📭</div>
+                    <p>Заявок пока нет. <a href="{% url 'apply' %}">Создать первую</a></p>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

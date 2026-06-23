@@ -1,0 +1,31 @@
+{% extends 'loans/base.html' %}
+
+{% block title %}Новая заявка — MFO{% endblock %}
+
+{% block hero %}
+<div class="hero">
+    <h1>📝 <span>Новая</span> заявка</h1>
+    <p>Заполните форму для получения займа</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 520px; margin: 0 auto;">
+    <h2>📝 Подать заявку на займ</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <button class="btn btn-primary btn-lg" type="submit" style="width:100%;">
+            🚀 Отправить заявку
+        </button>
+    </form>
+    <div style="text-align:center; margin-top:16px;">
+        <a href="{% url 'application_list' %}" style="color:#8A9BFF;">← Назад к списку</a>
+    </div>
+</div>
+{% endblock %}

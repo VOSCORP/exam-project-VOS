@@ -1,0 +1,45 @@
+{% extends 'loans/base.html' %}
+{% block title %}Explain Plan — MFO{% endblock %}
+
+{% block hero %}
+<div class="hero">
+    <h1>⚡ <span>Explain Plan</span></h1>
+    <p>Анализ скорости поиска — с индексом и без</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>✅ Поиск по индексированному полю (status)</h2>
+    <pre style="background:#0B1E3B; color:#6ED4F2; padding:20px; border-radius:10px; font-size:13px;">SELECT * FROM loans_application WHERE status = 'Approved'</pre>
+    <table style="margin-top:16px;">
+        <tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr>
+        {% for row in indexed %}
+        <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h2>❌ Поиск по неиндексированному полю (purpose)</h2>
+    <pre style="background:#0B1E3B; color:#FF53D6; padding:20px; border-radius:10px; font-size:13px;">SELECT * FROM loans_application WHERE purpose LIKE '%бизнес%'</pre>
+    <table style="margin-top:16px;">
+        <tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr>
+        {% for row in not_indexed %}
+        <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+        {% endfor %}
+    </table>
+    <p style="margin-top:16px; color:#c0392b; font-size:14px;">
+        ⚠️ SCAN — полный перебор всей таблицы. Медленно при большом объёме данных.
+    </p>
+</div>
+
+<div class="card">
+    <h2>📖 Вывод</h2>
+    <p style="line-height:1.8; font-size:14px;">
+        Поиск по индексированному полю (<strong>status</strong>) использует <strong style="color:#27ae60;">SEARCH</strong> — Django/SQLite находит записи напрямую через индекс.<br><br>
+        Поиск по неиндексированному полю (<strong>purpose</strong> с LIKE) вызывает <strong style="color:#c0392b;">SCAN</strong> — полный перебор всех строк таблицы.
+        При миллионах записей это критически замедляет систему.
+    </p>
+</div>
+{% endblock %}

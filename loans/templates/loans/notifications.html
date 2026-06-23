@@ -1,0 +1,28 @@
+{% extends 'loans/base.html' %}
+{% block title %}Уведомления — MFO{% endblock %}
+
+{% block hero %}
+<div class="hero">
+    <h1>🔔 <span>Уведомления</span></h1>
+    <p>Все события по вашим заявкам</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🔔 Уведомления</h2>
+    {% if notifs %}
+        {% for n in notifs %}
+        <div class="log-item" style="{% if not n.is_read %}border-left-color: #FF53D6; background: #fff0fd;{% endif %}">
+            <div class="log-action">{{ n.message }}</div>
+            <div class="log-time">🕐 {{ n.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">🔕</div>
+        <p>Уведомлений пока нет</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

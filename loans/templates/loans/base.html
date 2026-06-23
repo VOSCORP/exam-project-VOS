@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MFO Platform{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #F4EEF5; color: #0B1E3B; min-height: 100vh; }
+
+        /* NAVBAR */
+        .navbar {
+            background: linear-gradient(135deg, #1A249C, #2038D9);
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            box-shadow: 0 2px 16px rgba(32,56,217,0.3);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .navbar-brand { color: white; font-size: 20px; font-weight: 700; text-decoration: none; letter-spacing: 1px; }
+        .navbar-brand span { color: #A8DFFF; }
+        .navbar-links { display: flex; gap: 6px; align-items: center; }
+        .navbar-links a {
+            color: #A8DFFF; text-decoration: none;
+            padding: 8px 16px; border-radius: 20px; font-size: 14px; transition: all 0.2s;
+        }
+        .navbar-links a:hover { background: rgba(255,255,255,0.15); color: white; }
+        .navbar-user {
+            background: rgba(255,255,255,0.12);
+            color: white; padding: 7px 16px;
+            border-radius: 20px; font-size: 14px; font-weight: 600;
+        }
+        .btn-logout {
+            background: rgba(192,57,43,0.7); color: white !important;
+            padding: 7px 14px; border-radius: 20px; font-size: 13px;
+            text-decoration: none; transition: all 0.2s;
+        }
+        .btn-logout:hover { background: #c0392b !important; }
+
+        /* HERO */
+        .hero {
+            background: linear-gradient(135deg, #2038D9 0%, #1A249C 50%, #0B1E3B 100%);
+            padding: 48px 40px; text-align: center; color: white;
+        }
+        .hero h1 { font-size: 32px; margin-bottom: 8px; }
+        .hero h1 span { color: #A8DFFF; }
+        .hero p { color: #6ED4F2; font-size: 15px; }
+
+        /* CONTAINER */
+        .container { max-width: 1000px; margin: 36px auto; padding: 0 20px; }
+
+        /* CARD */
+        .card {
+            background: white; border-radius: 14px;
+            padding: 30px; box-shadow: 0 4px 20px rgba(26,36,156,0.08);
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            color: #1A249C; margin-bottom: 20px; font-size: 20px;
+            border-bottom: 2px solid #A8DFFF; padding-bottom: 10px;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 8px 18px; border-radius: 20px; text-decoration: none;
+            font-size: 13px; font-weight: 600; display: inline-block;
+            transition: all 0.2s; border: none; cursor: pointer;
+        }
+        .btn-primary { background: #2038D9; color: white; }
+        .btn-primary:hover { background: #1A249C; }
+        .btn-success { background: #2F7FA7; color: white; }
+        .btn-success:hover { background: #1a5f80; }
+        .btn-danger { background: #c0392b; color: white; }
+        .btn-danger:hover { background: #a93226; }
+        .btn-info { background: #8A9BFF; color: white; }
+        .btn-info:hover { background: #6ED4F2; color: #0B1E3B; }
+        .btn-lg { padding: 12px 28px; font-size: 15px; border-radius: 25px; }
+
+        /* TABLE */
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: linear-gradient(135deg, #1A249C, #2038D9);
+            color: white; padding: 13px 15px; text-align: left; font-size: 13px;
+        }
+        th:first-child { border-radius: 8px 0 0 0; }
+        th:last-child { border-radius: 0 8px 0 0; }
+        td { padding: 12px 15px; border-bottom: 1px solid #F4EEF5; font-size: 14px; }
+        tr:hover td { background: #F4EEF5; }
+
+        /* BADGES */
+                .badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-block;
+            min-width: 110px;
+            text-align: center;
+        }
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .badge-approved { background: #d1f2e1; color: #1a6b3a; }
+        .badge-rejected { background: #fde8e8; color: #c0392b; }
+
+        /* FORM */
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-weight: 600; color: #1A249C; margin-bottom: 6px; font-size: 14px; }
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%; padding: 10px 14px;
+            border: 2px solid #e0e0f0; border-radius: 8px;
+            font-size: 14px; transition: border 0.2s; outline: none;
+            font-family: inherit;
+        }
+        .form-group select:focus,
+        .form-group input:focus,
+        .form-group textarea:focus { border-color: #2038D9; }
+        .errorlist { color: #c0392b; font-size: 13px; margin-top: 4px; list-style: none; }
+
+        /* STATS */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+        .stat-card {
+            background: linear-gradient(135deg, #2038D9, #1A249C);
+            color: white; padding: 22px; border-radius: 12px; text-align: center;
+        }
+        .stat-card .stat-num { font-size: 34px; font-weight: 700; color: #A8DFFF; }
+        .stat-card .stat-label { font-size: 13px; color: #6ED4F2; margin-top: 4px; }
+
+        /* LOG */
+        .log-item {
+            padding: 12px 16px; border-left: 4px solid #8A9BFF;
+            background: #F4EEF5; border-radius: 0 8px 8px 0; margin-bottom: 10px;
+        }
+        .log-item .log-action { font-weight: 600; color: #0B1E3B; }
+        .log-item .log-time { font-size: 12px; color: #2F7FA7; margin-top: 4px; }
+
+        /* ALERT */
+        .alert {
+            padding: 12px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;
+        }
+        .alert-success { background: #d1f2e1; color: #1a6b3a; border-left: 4px solid #27ae60; }
+        .alert-error { background: #fde8e8; color: #c0392b; border-left: 4px solid #c0392b; }
+
+        /* PROFILE */
+        .profile-header {
+            display: flex; align-items: center; gap: 24px; margin-bottom: 24px;
+        }
+        .profile-avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, #2038D9, #C985F5);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; color: white; font-weight: 700; flex-shrink: 0;
+        }
+        .profile-info h2 { color: #1A249C; font-size: 22px; margin-bottom: 4px; }
+        .profile-info p { color: #6ED4F2; font-size: 14px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .info-item { background: #F4EEF5; padding: 14px; border-radius: 10px; }
+        .info-item .info-label { font-size: 12px; color: #8A9BFF; font-weight: 600; margin-bottom: 4px; }
+        .info-item .info-value { font-size: 15px; color: #0B1E3B; font-weight: 600; }
+
+        /* EMPTY */
+        .empty-state { text-align: center; padding: 40px; color: #8A9BFF; }
+        .empty-state .icon { font-size: 48px; margin-bottom: 10px; }
+
+        /* FOOTER */
+        footer {
+            text-align: center; padding: 24px; color: #8A9BFF;
+            font-size: 13px; margin-top: 40px; border-top: 1px solid #e0e0f0;
+        }
+
+        /* PRODUCTS GRID */
+        .products-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+        .product-card {
+            border: 2px solid #e0e0f0; border-radius: 12px; padding: 16px;
+            cursor: pointer; transition: all 0.2s; text-align: center;
+        }
+        .product-card:hover { border-color: #2038D9; background: #F4EEF5; }
+        .product-card .p-icon { font-size: 28px; margin-bottom: 8px; }
+        .product-card .p-name { font-weight: 700; color: #1A249C; font-size: 13px; }
+        .product-card .p-rate { color: #2F7FA7; font-size: 12px; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" href="{% url 'application_list' %}">💳 <span>MFO</span> Platform</a>
+    <div class="navbar-links">
+        <a href="{% url 'application_list' %}">📋 Заявки</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'apply' %}">➕ Новая заявка</a>
+            <a href="{% url 'wallet' %}">💰 Кошелёк</a>
+            <a href="{% url 'analytics' %}">📊 Аналитика</a>
+            <a href="{% url 'profile' %}">👤 Профиль</a>
+            {% if user.is_staff %}
+                <a href="/admin/">⚙️ Админ</a>
+            {% endif %}
+            <!-- КОЛОКОЛЬЧИК -->
+            <a href="{% url 'notifications' %}" style="position:relative; padding: 8px 14px;">
+                🔔
+                <span id="notif-badge" style="
+                    display: none;
+                    position: absolute;
+                    top: 2px; right: 2px;
+                    background: #FF53D6;
+                    color: white;
+                    border-radius: 50%;
+                    font-size: 10px;
+                    font-weight: 700;
+                    width: 18px; height: 18px;
+                    line-height: 18px;
+                    text-align: center;
+                ">0</span>
+            </a>
+            <span class="navbar-user">{{ user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn-logout">Выйти</a>
+        {% else %}
+            <a href="{% url 'login' %}">🔐 Войти</a>
+            <a href="{% url 'register' %}" style="background: rgba(255,255,255,0.15); color: white;">📝 Регистрация</a>
+        {% endif %}
+    </div>
+</nav>
+
+{% if user.is_authenticated %}
+<script>
+function checkNotifs() {
+    fetch('/api/notifications/count/')
+        .then(r => r.json())
+        .then(data => {
+            const badge = document.getElementById('notif-badge');
+            if (data.count > 0) {
+                badge.style.display = 'block';
+                badge.textContent = data.count;
+            } else {
+                badge.style.display = 'none';
+            }
+        });
+}
+checkNotifs();
+setInterval(checkNotifs, 15000);
+</script>
+{% endif %}
+
+{% block hero %}{% endblock %}
+
+<div class="container">
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="alert alert-success">✅ {{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+</div>
+
+<footer>MFO Platform © 2025 — Микрофинансовая организация Казахстан</footer>
+
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends 'loans/base.html' %}
+{% block title %}Регистрация — MFO{% endblock %}
+
+{% block hero %}
+<div class="hero">
+    <h1>📝 <span>Регистрация</span></h1>
+    <p>Создайте аккаунт для подачи заявок</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 520px; margin: 0 auto;">
+    <h2>📝 Новый аккаунт</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>ФИО</label>
+            {{ form.full_name }}
+            {{ form.full_name.errors }}
+        </div>
+        <div class="form-group">
+            <label>Дата рождения</label>
+            {{ form.birth_date }}
+            {{ form.birth_date.errors }}
+        </div>
+        <div class="form-group">
+            <label>ИИН (12 цифр)</label>
+            {{ form.iin }}
+            {{ form.iin.errors }}
+        </div>
+        <div class="form-group">
+            <label>Имя пользователя</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            {{ form.password1 }}
+            {{ form.password1.errors }}
+        </div>
+        <div class="form-group">
+            <label>Повторите пароль</label>
+            {{ form.password2 }}
+            {{ form.password2.errors }}
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit" style="width:100%;">
+            🚀 Зарегистрироваться
+        </button>
+    </form>
+    <p style="text-align:center; margin-top:16px; font-size:14px; color:#888;">
+        Уже есть аккаунт? <a href="{% url 'login' %}" style="color:#2038D9;">Войти</a>
+    </p>
+</div>
+{% endblock %}

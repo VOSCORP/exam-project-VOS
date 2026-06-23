@@ -1,0 +1,125 @@
+{% extends 'loans/base.html' %}
+{% block title %}Аналитика — MFO{% endblock %}
+
+{% block hero %}
+<div class="hero">
+    <h1>📊 <span>Аналитика</span></h1>
+    <p>Big Data — фрод-мониторинг и визуализация</p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if std_info %}
+<div class="card">
+    <h2>🚨 Фрод-мониторинг — стандартное отклонение</h2>
+    <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:16px; margin-bottom:20px;">
+        <div class="info-item">
+            <div class="info-label">Средний чек</div>
+            <div class="info-value">{{ std_info.mean|floatformat:0 }} ₸</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Стандартное отклонение (σ)</div>
+            <div class="info-value">{{ std_info.std_dev|floatformat:0 }} ₸</div>
+        </div>
+        <div class="info-item" style="background:#fde8e8;">
+            <div class="info-label" style="color:#c0392b;">Порог аномалии (μ + 2σ)</div>
+            <div class="info-value" style="color:#c0392b;">{{ std_info.threshold|floatformat:0 }} ₸</div>
+        </div>
+    </div>
+    {% if fraud_alerts %}
+    <p style="color:#c0392b; font-weight:600; margin-bottom:12px;">⚠️ Подозрительные заявки (сумма выше порога):</p>
+    <table>
+        <tr><th>#</th><th>Клиент</th><th>Продукт</th><th>Сумма</th><th>Статус</th></tr>
+        {% for app in fraud_alerts %}
+        <tr>
+            <td>#{{ app.id }}</td>
+            <td>{{ app.client_name }}</td>
+            <td>{{ app.product.name }}</td>
+            <td><strong style="color:#c0392b;">{{ app.amount|floatformat:0 }} ₸</strong></td>
+            <td>
+                {% if app.status == 'Approved' %}
+                    <span class="badge badge-approved">✅ Approved</span>
+                {% elif app.status == 'Pending' %}
+                    <span class="badge badge-pending">⏳ Pending</span>
+                {% else %}
+                    <span class="badge badge-rejected">❌ Rejected</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="color:#27ae60;">✅ Аномальных заявок не обнаружено</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- ГРАФИК 1 — столбчатый -->
+<div class="card">
+    <h2>📊 Заявки по часам суток</h2>
+    <canvas id="hoursChart" height="100"></canvas>
+</div>
+
+<!-- ГРАФИК 2 — линейный -->
+<div class="card">
+    <h2>📉 Процент отказов по продуктам</h2>
+    <canvas id="rejectionChart" height="100"></canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const hoursLabels = {{ hours_labels|safe }};
+const hoursCounts = {{ hours_counts|safe }};
+const productLabels = {{ product_labels|safe }};
+const rejectionRates = {{ rejection_rates|safe }};
+
+// Столбчатый — заявки по часам
+new Chart(document.getElementById('hoursChart'), {
+    type: 'bar',
+    data: {
+        labels: hoursLabels,
+        datasets: [{
+            label: 'Количество заявок',
+            data: hoursCounts,
+            backgroundColor: '#2038D9',
+            borderRadius: 6,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+    }
+});
+
+// Линейный — процент отказов
+new Chart(document.getElementById('rejectionChart'), {
+    type: 'line',
+    data: {
+        labels: productLabels,
+        datasets: [{
+            label: 'Процент отказов (%)',
+            data: rejectionRates,
+            borderColor: '#FF53D6',
+            backgroundColor: 'rgba(255,83,214,0.1)',
+            borderWidth: 3,
+            pointBackgroundColor: '#FF53D6',
+            pointRadius: 6,
+            tension: 0.4,
+            fill: true,
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true, max: 100,
+                ticks: { callback: v => v + '%' }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
